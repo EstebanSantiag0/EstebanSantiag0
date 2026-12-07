@@ -1,0 +1,27 @@
+name: Actualizar agujero negro
+
+on:
+  schedule:
+    - cron: "17 6 * * *"   # todos los días
+  workflow_dispatch:        # botón manual en la pestaña Actions
+  push:
+    paths: ["scripts/gen_blackhole.py", "assets/layers/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generar SVG
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/gen_blackhole.py "${{ github.repository_owner }}"
+      - name: Commit si cambió
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/blackhole.svg
+          git diff --cached --quiet || (git commit -m "chore: actualizar estadísticas del agujero negro" && git push)
